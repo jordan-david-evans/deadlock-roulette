@@ -1,0 +1,31 @@
+[project]
+name = "deadlock-roulette"
+version = "0.1.0"
+description = "Randomly fetch, cache, merge, and install Deadlock hero skin mods from GameBanana before launching Deadlock."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+deadlock-roulette = "deadlock_roulette.cli:main"
+
+[project.gui-scripts]
+deadlock-roulette-gui = "deadlock_roulette.gui:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
