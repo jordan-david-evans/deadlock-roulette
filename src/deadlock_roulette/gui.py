@@ -624,13 +624,51 @@ class DeadlockRouletteApp:
             self.var_status.set("No active Deadlock Roulette VPK to remove.")
 
 
+def _run_selftest(app: DeadlockRouletteApp, target: str) -> None:
+    import json
+    import ssl
+    import tempfile
+    from pathlib import Path
+
+    from deadlock_roulette.vpk import pack_vpk_from_mapping, read_all_vpk_files
+
+    steps: list[str] = []
+    try:
+        assert app.tree is not None
+        assert app.var_max_mb.get() >= 0
+        steps.append("gui-widgets")
+
+        # Verify SSL / HTTPS stack is bundled for GameBanana API
+        ctx = ssl.create_default_context()
+        assert ctx is not None
+        steps.append("ssl-context")
+
+        # Verify VPK v2 pack + read round-trip
+        with tempfile.TemporaryDirectory() as tmp:
+            vpk_file = Path(tmp) / "selftest_dir.vpk"
+            sample = {"models/test/skin.vmdl_c": b"ROULETTE_SELFTEST"}
+            pack_vpk_from_mapping(sample, vpk_file)
+            assert read_all_vpk_files(vpk_file) == sample
+        steps.append("vpk-roundtrip")
+        report = {"ok": True, "steps": steps}
+    except Exception as exc:  # noqa: BLE001
+        report = {"ok": False, "steps": steps, "error": str(exc)}
+
+    if target != "1":
+        out = Path(target) / "selftest.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    elif not report["ok"]:
+        raise RuntimeError(report.get("error", "selftest failed"))
+
+
 def main() -> None:
     root = tk.Tk()
     app = DeadlockRouletteApp(root)
-    if os.environ.get("DEADLOCK_ROULETTE_GUI_SELFTEST") == "1":
+    selftest = os.environ.get("DEADLOCK_ROULETTE_GUI_SELFTEST", "").strip()
+    if selftest:
         root.update_idletasks()
-        assert app.tree is not None
-        assert app.var_max_mb.get() >= 0
+        _run_selftest(app, selftest)
         root.after(100, root.destroy)
     root.mainloop()
 

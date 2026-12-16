@@ -24,6 +24,15 @@ Merged single-VPK roulette pack (`pak90_dir.vpk`, 5 heroes merged with `--max-si
 
 ## Quick Start
 
+### Windows Standalone App (Recommended)
+
+1. Download `DeadlockRoulette-v1.0.0-windows.zip` from [Releases](../../releases).
+2. Unzip the whole folder (keep `DeadlockRoulette.exe` next to its `_internal` folder) and run `DeadlockRoulette.exe`.
+   - Windows SmartScreen may warn you because the app is unsigned — click **More info**, then **Run anyway**.
+   - Checksums are provided in `SHA256SUMS.txt` on every release.
+
+### From Source
+
 Requires Python 3.10+ (zero third-party runtime dependencies — pure Python stdlib + built-in `tar` on Windows 10/11 for `.rar`/`.7z`).
 
 ```bash
@@ -93,7 +102,13 @@ uv run deadlock-roulette cache --clear
 ```bash
 uv run ruff check src tests
 uv run pytest -v
+uv run python tools/package_release.py
 ```
+
+## Changelog
+
+- **1.0.0** (2026-12-16)
+  - First release: GameBanana API v11 randomizer for all 44 Deadlock heroes, adjustable per-skin size limit (default 10 MB), MD5 cache, `.vpk`/`.zip`/`.rar`/`.7z` extraction, SHA-256 deduplicating VPK v2 merger, MP-safe Deadlock installer & Steam launcher, CLI, and Tkinter desktop GUI.
 
 ## License
 
